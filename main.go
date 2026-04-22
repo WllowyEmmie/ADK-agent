@@ -2,10 +2,12 @@ package main
 
 import (
 	agents "AgentADK/Agents"
+	"bufio"
 	"context"
 	"fmt"
 	"log"
 	"os"
+	"strings"
 
 	"google.golang.org/adk/agent"
 	"google.golang.org/adk/model/gemini"
@@ -40,22 +42,30 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	prompt := "what is phototsynthesis"
-	userMsg := &genai.Content{
-		Parts: []*genai.Part{{Text: prompt}},
-		Role:  string(genai.RoleUser),
-	}
-	for event, err := range r.Run(ctx, "user_1", sess.Session.ID(), userMsg, agent.RunConfig{}) {
-		if err != nil {
-			log.Fatal(err)
+	fmt.Println("Ask the science teacher anything (type 'exit' to quit):")
+	scanner := bufio.NewScanner(os.Stdin)
+	for scanner.Scan() {
+		input := scanner.Text()
+		if strings.ToLower(input) == "exit" {
+			break
 		}
-		if event.Content != nil {
-			for _, part := range event.Content.Parts {
-				if part.Text != "" {
-					fmt.Print(part.Text)
+		userMsg := &genai.Content{
+			Parts: []*genai.Part{{Text: input}},
+			Role:  string(genai.RoleUser),
+		}
+		for event, err := range r.Run(ctx, "user_1", sess.Session.ID(), userMsg, agent.RunConfig{}) {
+			if err != nil {
+				log.Fatal(err)
+			}
+			if event.Content != nil {
+				for _, part := range event.Content.Parts {
+					if part.Text != "" {
+						fmt.Print(part.Text)
+					}
 				}
 			}
 		}
+		fmt.Println()
 	}
 
 }
