@@ -23,6 +23,10 @@ func CreateOrchestratorAgent(ctx context.Context, llm model.LLM) (agent.Agent, e
 	if err != nil {
 		return nil, err
 	}
+	codeReviewer, err := CreateCodeReviewerAgent()
+	if err != nil {
+		return nil, err
+	}
 
 	orchestratorAgent, err := llmagent.New(llmagent.Config{
 		Name:        "orchestrator_agent",
@@ -34,9 +38,10 @@ func CreateOrchestratorAgent(ctx context.Context, llm model.LLM) (agent.Agent, e
 						- math_agent: for any mathematics, equations, algebra, calculus
 						- science_agent: for biology, chemistry, physics, earth science  
 						- history_agent: for history, events, people, countries, culture
+						- code_reviewer: for programming questions, syntax errors code review, debugging, and identifying bugs in pasted code.
 
 						Transfer immediately without any preamble.`,
-		SubAgents: []agent.Agent{science, math, history},
+		SubAgents: []agent.Agent{science, math, history, codeReviewer},
 	})
 	if err != nil {
 		return nil, err

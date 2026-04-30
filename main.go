@@ -18,11 +18,8 @@ import (
 )
 
 func main() {
-	godotenv.Load()
-	apikey := os.Getenv("GOOGLE_API_KEY")
-	if apikey == "" {
-		fmt.Println("GOOGLE_API_KEY environment variable is not set.")
-		return
+	if err := godotenv.Load(); err != nil {
+		log.Fatalf("Could not load env variables")
 	}
 
 	ctx := context.Background()
@@ -69,6 +66,8 @@ func main() {
 			if err != nil {
 				log.Fatal(err)
 			}
+			
+
 			if event.Content != nil {
 				for _, part := range event.Content.Parts {
 					if part.Text != "" {
